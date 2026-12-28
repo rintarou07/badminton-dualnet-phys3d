@@ -6,8 +6,6 @@ Hệ thống AI tự huấn luyện (không dùng MediaPipe, YOLO, OpenPose hay 
 
 https://github.com/user-attachments/assets/52cc2ffb-bf96-40d8-8a24-8f52bdc9131a
 
-*(Video demo 2 cửa sổ `01:55` ở `1x REALTIME` — [Tải bản gốc 1080p H.264](https://github.com/rintarou07/badminton-dualnet-phys3d/releases/download/v1.0/demo_dual_window.mp4))*
-
 
 ---
 
