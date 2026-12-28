@@ -2,12 +2,6 @@
 
 Hệ thống AI tự huấn luyện (không dùng MediaPipe, YOLO, OpenPose hay detector dựng sẵn) tạo bản đồ nhiệt hoạt động 2 VĐV cầu lông trên mặt sân chuẩn BWF `6.10 m × 13.40 m` từ video 1 camera góc nghiêng, kết hợp hiệu chỉnh hình học 3D và vật lý sửa bật nhảy.
 
-## Thành viên & Liên kết
-
-- **Họ tên:** *(Điền họ tên)* — **MSSV:** *(Điền MSSV)*
-- **Link Data Train:** *(Điền link Google Drive / Roboflow chứa tập huấn luyện)*
-- **Video Demo (< 2 phút, 1080p H.264):** [Xem / Tải `demo_dual_window.mp4`](https://github.com/rintarou07/badminton-dualnet-phys3d/releases/download/v1.0/demo_dual_window.mp4) *(bản lưu trong repo: [`assets/demo_dual_window.mp4`](assets/demo_dual_window.mp4))*
-
 ## Video Demo
 
 *(Nhấn vào ảnh bên dưới để mở/tải video demo 2 cửa sổ `1080p H.264`, dài `01:55` ở tốc độ `1x REALTIME`)*
