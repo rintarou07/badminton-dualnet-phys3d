@@ -1,0 +1,15 @@
+# Environments & cache
+.venv/
+.conda_env/
+.miniconda/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Raw data & rendered videos (hosted separately via Drive/YouTube)
+data/
+outputs/
+
+# Keep trained checkpoints & demo assets
+!checkpoints/*.pt
+!assets/*
