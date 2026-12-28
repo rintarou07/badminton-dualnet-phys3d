@@ -1,6 +1,6 @@
 # Badminton-DualNet-Phys3D
 
-Hệ thống AI tự huấn luyện (không dùng MediaPipe, YOLO, OpenPose hay detector dựng sẵn) tạo bản đồ nhiệt hoạt động 2 VĐV cầu lông trên mặt sân chuẩn BWF `6.10 m × 13.40 m` từ video 1 camera góc nghiêng, kết hợp hiệu chỉnh hình học 3D và vật lý sửa bật nhảy.
+Hệ thống AI tự huấn luyện tạo bản đồ nhiệt hoạt động 2 VĐV cầu lông trên mặt sân chuẩn BWF `6.10 m × 13.40 m` từ video 1 camera góc nghiêng, kết hợp hiệu chỉnh hình học 3D và vật lý sửa bật nhảy.
 
 ## Video Demo
 
@@ -18,49 +18,6 @@ https://github.com/user-attachments/assets/52cc2ffb-bf96-40d8-8a24-8f52bdc9131a
 | **3. Phát hiện & sửa lỗi bật nhảy** | Bộ lọc `Savitzky-Golay` (`poly=1`) + Khớp Parabol trọng lực `g ≈ 9.81 m/s²` + `Crouch/Lunge Veto` + Nội suy Định luật I Newton + `H3D Z(t)` | Khi VĐV nhảy lên (`Z > 0`), chiếu phẳng 2D kéo bàn chân lệch về phía trước (VĐV sân gần bị văng xuyên lưới `Y > 6.70 m`). Ngoài ra pha lao lưới phanh gấp dễ bị nhận nhầm thành nhảy. | Tách phần dư quỹ đạo khỏi xu hướng chạy nền để bắt đúng cả nhảy tiến/lùi, kiểm tra vòm parabol theo trọng lực, dùng tỷ lệ khoảng cách `hông–chân` chuẩn hóa phối cảnh để loại pha lao lưới chùng gối (có miễn trừ khi nhảy co gối mạnh). Tọa độ mặt sàn sửa bằng nội suy thẳng đều giữa 2 điểm giậm/đáp; độ cao `Z(t)` dùng để dựng AR 3D. |
 | **4. Lọc trận & Xuất Heatmap / Demo** | `Active-Play Filter` (`>= 3.0s`) + `Jersey Re-ID` + `2D Gaussian KDE (σ = 20 cm)` + `OpenCV` & `FFmpeg (H.264)` | Thời gian chết (nhặt cầu, lau mồ hôi) làm loãng heatmap; đổi sân giữa hiệp; halo KDE bị lem ra ngoài viền sân. | Tự bỏ đoạn 2 VĐV đứng yên kéo dài, chỉ tích lũy mật độ và cắt gọn 100% trong khung sân `6.10 × 13.40 m`, vẽ kèm quỹ đạo di chuyển gần nhất, xuất ảnh PNG và (khi cần) video demo 2 cửa sổ `1080p H.264`. |
 
----
-
-## Cấu trúc thư mục
-
-```text
-├── assets/
-│   ├── demo_dual_window.mp4       # Video demo 2 cửa sổ (1080p H.264, < 2 phút)
-│   ├── demo_preview.jpg           # Ảnh xem trước giao diện demo
-│   └── heatmap_demo.png           # Ảnh bản đồ nhiệt đầu ra (sigma = 20 cm)
-├── checkpoints/
-│   ├── court_net_best.pt          # Model CourtNet đã train (11 điểm sân + lưới)
-│   └── foot_net_stage2_best.pt    # Model FootNet đã train (4 điểm chân + hông)
-├── configs/config.yaml            # Toàn bộ siêu tham số hình học, vật lý và heatmap
-├── src/
-│   ├── models/                    # Kiến trúc CourtNet & FootNet
-│   ├── geometry/                  # Chuẩn sân BWF, hiệu chỉnh H3D, sửa nhảy
-│   ├── tracking/                  # KDE Heatmap trong sân, lọc Active-Play, Re-ID
-│   ├── demo/                      # Vẽ AR 3D và xuất video demo 2 cửa sổ
-│   └── utils/                     # Xử lý heatmap, đọc/ghi video, config
-├── tests/                         # 10 unit test kiểm chứng toán học & GPU
-├── run_pipeline.py                # Chạy trọn pipeline từ video -> heatmap (+ video demo tùy chọn)
-├── train_court.py                 # Train CourtNet
-├── train_foot.py                  # Train FootNet (Stage 1 / Stage 2)
-└── evaluate.py                    # Đo các chỉ số định lượng (MAE, MEE, PCK, F1, FPS)
-```
-
----
-
-## Cài đặt
-
-Yêu cầu Python `3.12`, GPU CUDA (khuyên dùng) và `ffmpeg` (để tự nén video demo sang H.264):
-
-```bash
-pip install -r requirements.txt
-```
-
-Chạy kiểm thử đơn vị (`10/10` test):
-
-```bash
-pytest tests/ -v
-```
-
----
 
 ## Hướng dẫn chạy Pipeline
 
