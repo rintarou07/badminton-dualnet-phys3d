@@ -1,14 +1,12 @@
-
-
 # Badminton-DualNet-Phys3D
 
 Hệ thống AI tự huấn luyện (không dùng MediaPipe, YOLO, OpenPose hay detector dựng sẵn) tạo bản đồ nhiệt hoạt động 2 VĐV cầu lông trên mặt sân chuẩn BWF `6.10 m × 13.40 m` từ video 1 camera góc nghiêng, kết hợp hiệu chỉnh hình học 3D và vật lý sửa bật nhảy.
 
 ## Video Demo
 
-*(Nhấn vào ảnh bên dưới để mở/tải video demo 2 cửa sổ `1080p H.264`, dài `01:55` ở tốc độ `1x REALTIME`)*
+https://github.com/user-attachments/assets/52cc2ffb-bf96-40d8-8a24-8f52bdc9131a
 
-[![Badminton-DualNet-Phys3D Demo](https://github.com/user-attachments/assets/52cc2ffb-bf96-40d8-8a24-8f52bdc9131a)]
+*(Video demo 2 cửa sổ `01:55` ở `1x REALTIME` — [Tải bản gốc 1080p H.264](https://github.com/rintarou07/badminton-dualnet-phys3d/releases/download/v1.0/demo_dual_window.mp4))*
 
 
 ---
