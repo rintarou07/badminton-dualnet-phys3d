@@ -99,12 +99,16 @@ class CourtKDEHeatmap:
         kde_sigma_cm: float = 20.0,
         colormap: int = cv2.COLORMAP_TURBO,
         clip_to_court: bool = True,
+        min_peak_frames: float = 0.0,
+        gamma: float = 0.68,
     ) -> None:
         if isinstance(hm_cfg, dict):
             cm_per_px = float(hm_cfg.get("cm_per_px", hm_cfg.get("grid_cm_per_px", cm_per_px)))
             margin_px = int(hm_cfg.get("margin_px", hm_cfg.get("canvas_margin_px", margin_px)))
             kde_sigma_cm = float(hm_cfg.get("kde_sigma_cm", kde_sigma_cm))
             clip_to_court = bool(hm_cfg.get("clip_to_court", clip_to_court))
+            min_peak_frames = float(hm_cfg.get("min_peak_frames", min_peak_frames))
+            gamma = float(hm_cfg.get("gamma", gamma))
 
         self.cm_per_px = float(cm_per_px)
         self.margin_px = int(margin_px)
@@ -117,6 +121,8 @@ class CourtKDEHeatmap:
         self.sigma_px = float(kde_sigma_cm) / self.cm_per_px        # 20.0
         self.colormap = colormap
         self.clip_to_court = bool(clip_to_court)
+        self.min_peak_frames = max(float(min_peak_frames), 0.0)
+        self.gamma = float(gamma)
 
         # Strict interior mask matching outer white BWF court lines [0..6.10m] x [0..13.40m]
         self._court_mask = np.zeros((self.canvas_h, self.canvas_w), dtype=bool)
@@ -190,8 +196,11 @@ class CourtKDEHeatmap:
         i_max = float(kde.max())
         if i_max <= 1e-12:
             return np.zeros_like(kde)
-        norm = np.clip(kde / i_max, 0.0, 1.0)
-        out = np.sqrt(norm) if sqrt_norm else norm
+        # Prevent early / newly-visited spots from instantly flashing red before accumulating real dwell time
+        min_peak_density = self.min_peak_frames / (2.0 * np.pi * (self.sigma_px ** 2))
+        denom = max(i_max, min_peak_density)
+        norm = np.clip(kde / denom, 0.0, 1.0)
+        out = np.power(norm, self.gamma) if sqrt_norm else norm
         self._cached_key = cache_k
         self._cached_density = out
         return out
@@ -225,7 +234,7 @@ class CourtKDEHeatmap:
         density = self.compute_density(sqrt_norm=sqrt_norm)
 
         if float(density.max()) > 0.0:
-            heat_u8 = np.clip(density * 255.0, 0, 255).astype(np.uint8)
+            heat_u8 = np.clip(density * 236.0, 0, 236).astype(np.uint8)
             color_map = cv2.applyColorMap(heat_u8, self.colormap)
             alpha = np.clip(density * 0.88, 0.0, 0.88)[..., None].astype(np.float32)
             mask_active = density > 0.035

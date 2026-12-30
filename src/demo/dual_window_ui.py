@@ -178,10 +178,8 @@ def draw_ar_3d_overlay(
         p_ground = (int(round(uv_g_z[0, 0])), int(round(uv_g_z[0, 1])))
         p_elev = (int(round(uv_g_z[1, 0])), int(round(uv_g_z[1, 1])))
 
-        # If jumping or raw 2D differs noticeably, show faint red 2D parallax error dot
-        if np.isfinite(raw_xy).all() and (
-            jumping or float(np.linalg.norm(raw_xy - rect_xy)) > 0.18
-        ):
+        # Only show red 2D parallax error dot during confirmed jump events (avoid noisy red dots on ground)
+        if np.isfinite(raw_xy).all() and jumping and float(np.linalg.norm(raw_xy - rect_xy)) > 0.18:
             uv_raw, ok_r = calib.project_3d_to_image(
                 np.array([[raw_xy[0], raw_xy[1], 0.0]], dtype=np.float32)
             )
@@ -458,8 +456,11 @@ def export_demo_video(
         non_hl_count = max(T - hl_count, 1)
         stride_fast = max(int(np.ceil(non_hl_count / float(rem_budget))), 1)
 
-        kde_h3d = CourtKDEHeatmap(hm_cfg)
-        kde_raw = CourtKDEHeatmap(hm_cfg)
+        # Smooth, natural live heatmap buildup: require ~5.5s equivalent dwell mass before reaching red
+        demo_hm_cfg = dict(hm_cfg) if isinstance(hm_cfg, dict) else {}
+        demo_hm_cfg.setdefault("min_peak_frames", max(float(round(5.5 * fps)), 120.0))
+        kde_h3d = CourtKDEHeatmap(demo_hm_cfg)
+        kde_raw = CourtKDEHeatmap(demo_hm_cfg)
 
         p1_dist = 0.0
         p2_dist = 0.0
